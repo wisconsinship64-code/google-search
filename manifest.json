@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Neon Aurora New Tab",
+  "version": "1.0",
+  "description": "Custom New Tab dengan latar belakang awan neon RGB dan jejak kursor.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}

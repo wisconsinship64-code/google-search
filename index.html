@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <link rel="icon" type="image/png" href="icon.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Search</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #040408;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .cloud-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            filter: blur(140px);
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            border-radius: 50%;
+            animation: auroraMove 20s infinite alternate ease-in-out;
+            transition: background 1s ease;
+        }
+
+        .cloud-1 { width: 65vw; height: 65vw; background: #ff007f; top: -20%; left: -15%; }
+        .cloud-2 { width: 70vw; height: 70vw; background: #00f3ff; bottom: -25%; right: -15%; animation-delay: -7s; }
+        .cloud-3 { width: 55vw; height: 55vw; background: #7000ff; top: 20%; left: 25%; animation-delay: -14s; }
+
+        @keyframes auroraMove {
+            0% { transform: translate(0, 0) scale(1); filter: hue-rotate(0deg); }
+            50% { transform: translate(8%, 6%) scale(1.15); }
+            100% { transform: translate(-6%, 10%) scale(0.95); filter: hue-rotate(360deg); }
+        }
+
+        @keyframes staticFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(8%, 6%) scale(1.15); }
+            100% { transform: translate(-6%, 10%) scale(0.95); }
+        }
+
+        #cursor-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            filter: blur(4px);
+        }
+
+        .control-wrapper {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(45deg);
+        }
+
+        .control-panel {
+            margin-top: 12px;
+            width: 270px;
+            background: rgba(15, 15, 25, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .control-panel.active { display: flex; }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .control-group label {
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            accent-color: #00f3ff;
+            cursor: pointer;
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        select option { background: #12121c; color: white; }
+
+        .save-status {
+            font-size: 0.75rem;
+            color: #00ff88;
+            text-align: right;
+            height: 14px;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-width: 640px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.35);
+            user-select: none;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 28px;
+            user-select: none;
+        }
+
+        .search-box {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 10px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:hover, .search-box:focus-within {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+        }
+
+        .engine-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 12px;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .engine-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+        .search-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 1.05rem;
+        }
+
+        .search-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+        .shortcuts {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .shortcut-btn {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.25s ease;
+        }
+
+        .shortcut-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cloud-container">
+        <div class="cloud cloud-1" id="c1"></div>
+        <div class="cloud cloud-2" id="c2"></div>
+        <div class="cloud cloud-3" id="c3"></div>
+    </div>
+
+    <canvas id="cursor-canvas"></canvas>
+
+    <div class="control-wrapper">
+        <button class="toggle-btn" id="toggle-panel" title="Pengaturan Tema">⚙️</button>
+        <div class="control-panel" id="control-panel">
+            <div class="control-group">
+                <label>Tema Warna</label>
+                <select id="theme-select">
+                    <option value="rgb">🌈 RGB Aurora (Berubah Terus)</option>
+                    <option value="cyberpunk">💖 Cyberpunk Pink-Blue</option>
+                    <option value="matrix">💚 Matrix Neon Green</option>
+                    <option value="sunset">🔥 Sunset Gold-Crimson</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Kecepatan Awan <span id="speed-val">20s</span></label>
+                <input type="range" id="speed-range" min="5" max="40" value="20">
+            </div>
+
+            <div class="control-group">
+                <label>Ketebalan Kursor <span id="width-val">18px</span></label>
+                <input type="range" id="width-range" min="4" max="40" value="18">
+            </div>
+
+            <div class="save-status" id="save-status"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <h1 class="logo-title">Google Search</h1>
+        <p class="subtitle">Awokawok Rupiah Melemah</p>
+
+        <form class="search-form" id="search-form" action="https://www.google.com/search" method="GET" target="_blank">
+            <div class="search-box">
+                <button type="button" class="engine-btn" id="engine-btn" title="Klik untuk ganti mesin pencari">
+                    <span id="engine-icon">🔍</span>
+                    <span id="engine-name">Google</span>
+                </button>
+                <input type="text" name="q" id="search-input" class="search-input" placeholder="Cari di Google..." autocomplete="off" autofocus>
+            </div>
+        </form>
+
+        <div class="shortcuts">
+            <a href="https://www.youtube.com" target="_blank" class="shortcut-btn">YouTube</a>
+            <a href="https://github.com" target="_blank" class="shortcut-btn">GitHub</a>
+            <a href="https://web.whatsapp.com/" target="_blank" class="shortcut-btn">whatsapp</a>
+            <a href="https://arsipflow.ai.studio/" target="_blank" class="shortcut-btn">arsipflow</a>
+             <a href="https://gemini.google.com/app?is_sa=1&is_sa=1&android-min-version=301356232&ios-min-version=322.0&campaign_id=bkws&utm_source=sem&utm_medium=paid-media&utm_campaign=bkws&pt=9008&mt=8&ct=p-growth-sem-bkws&gclsrc=aw.ds&gad_source=1&gad_campaignid=20437330464&gbraid=0AAAAApk5Bhme8NoPC0nklrGnpm2dC_egu&gclid=Cj0KCQiAionZBhDdARIsAF_NKo1KC1Lb_FkNsHG-yLSRpo4MJ4MCN2w4VWpGGtO4jTlG5sR7nczNmlQaAkEiEALw_wcB" target="_blank" class="shortcut-btn">Gemini Ai</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
